@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF6EC">
+  <title>ปัดๆ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- 1. หน้าเริ่ม -->
+    <section class="screen is-active" id="screen-start">
+      <div class="start-hero">
+        <h1 class="app-title">ปัดๆ</h1>
+        <p class="tagline">ไม่รู้จะกินอะไร? ปัดๆ ก็รู้</p>
+      </div>
+      <button class="btn btn-primary btn-block" data-go="category">เริ่มเลย</button>
+    </section>
+
+    <!-- 2. หน้าเลือกหมวด -->
+    <section class="screen" id="screen-category">
+      <header class="topbar">
+        <button class="icon-btn" data-go="start" aria-label="ย้อนกลับ">←</button>
+        <h2 class="screen-title">เลือกหมวด</h2>
+        <span class="icon-btn-spacer"></span>
+      </header>
+      <div class="category-grid" id="category-grid">
+        <!-- ปุ่มหมวดสร้างจาก data/categories.js -->
+      </div>
+    </section>
+
+    <!-- 3. รอบคัดเลือก / 4. รอบชิง (ใช้หน้าจอเดียวกัน) -->
+    <section class="screen" id="screen-round">
+      <header class="topbar">
+        <button class="icon-btn" data-go="category" aria-label="ออก">✕</button>
+        <div class="round-info">
+          <h2 class="screen-title" id="round-title">เลือกเมนูที่สนใจ</h2>
+          <div class="kept-dots" id="kept-dots"></div>
+        </div>
+        <span class="remaining" id="remaining"></span>
+      </header>
+
+      <div class="card-stack" id="card-stack">
+        <div class="card card-behind" id="card-behind" aria-hidden="true"></div>
+        <article class="card" id="current-card">
+          <!-- เนื้อหาการ์ดสร้างจาก app.js -->
+        </article>
+        <div class="swipe-hint" id="swipe-hint" hidden>
+          <p class="hint-line hint-win">↑ ปัดขึ้นหรือกด ♥ = ชนะเลย</p>
+          <p class="hint-line hint-keep">← ปัดซ้ายเพื่อเก็บ</p>
+          <p class="hint-line hint-reject">ปัดขวาเพื่อข้าม →</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-keep" id="btn-keep">← เก็บ</button>
+        <button class="btn-win" id="btn-win" aria-label="เมนูนี้ชนะเลย" title="เมนูนี้ชนะเลย">♥</button>
+        <button class="btn btn-reject" id="btn-reject">ไม่เอา →</button>
+      </div>
+    </section>
+
+    <!-- หน้าคั่นก่อนรอบชิง -->
+    <section class="screen" id="screen-interlude">
+      <div class="interlude">
+        <p class="interlude-text"><span id="interlude-count">ได้ 5 เมนูแล้ว!</span><br>ไปรอบชิงกัน</p>
+      </div>
+    </section>
+
+    <!-- 5. หน้าผลลัพธ์ -->
+    <section class="screen" id="screen-result">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <h2 class="result-heading">วันนี้กิน...</h2>
+      <div class="result-image" id="result-image"></div>
+      <h1 class="result-name" id="result-name">ผัดไทย</h1>
+      <button class="btn btn-primary btn-block" data-go="category">เล่นอีกครั้ง</button>
+    </section>
+
+    <!-- หน้า "ยังไม่ถูกใจเมนูไหนเลย" -->
+    <section class="screen" id="screen-empty">
+      <div class="empty-box">
+        <div class="empty-emoji">🤔</div>
+        <h2 class="screen-title">ยังไม่ถูกใจเมนูไหนเลย</h2>
+        <p class="tagline">ให้เราช่วยสุ่ม หรือจะลองปัดใหม่อีกรอบ?</p>
+      </div>
+      <div class="stack-buttons">
+        <button class="btn btn-primary btn-block" id="btn-random">สุ่มให้เลย</button>
+        <button class="btn btn-outline btn-block" data-go="category">เล่นใหม่</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="data/food.js"></script>
+  <script src="data/categories.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

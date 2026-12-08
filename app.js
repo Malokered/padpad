@@ -1,0 +1,490 @@
+// ปัดๆ — logic ของแอป
+// M5: กติกาครบ + การปัดด้วยนิ้ว/เมาส์, ปุ่ม, คีย์บอร์ด
+
+const KEEP_TARGET = 5; // จำนวนเมนูที่ต้องเก็บก่อนเข้ารอบชิง
+
+const screens = {
+  start: document.getElementById("screen-start"),
+  category: document.getElementById("screen-category"),
+  round: document.getElementById("screen-round"),
+  interlude: document.getElementById("screen-interlude"),
+  result: document.getElementById("screen-result"),
+  empty: document.getElementById("screen-empty"),
+};
+
+const INTERLUDE_MS = 1500; // หน้าคั่นก่อนรอบชิง
+
+const els = {
+  categoryGrid: document.getElementById("category-grid"),
+  currentCard: document.getElementById("current-card"),
+  resultImage: document.getElementById("result-image"),
+  resultName: document.getElementById("result-name"),
+  roundScreen: document.getElementById("screen-round"),
+  roundTitle: document.getElementById("round-title"),
+  keptDots: document.getElementById("kept-dots"),
+  remaining: document.getElementById("remaining"),
+  cardBehind: document.getElementById("card-behind"),
+  btnKeep: document.getElementById("btn-keep"),
+  btnReject: document.getElementById("btn-reject"),
+};
+
+// สถานะเกมปัจจุบัน — สร้างใหม่ทุกครั้งที่เริ่มเกม
+let game = null;
+
+function showScreen(name) {
+  Object.values(screens).forEach((el) => el.classList.remove("is-active"));
+  screens[name].classList.add("is-active");
+}
+
+// ===== รูปเมนู พร้อมภาพสำรองถ้ารูปโหลดไม่ขึ้น =====
+// คืนค่า element ที่เป็น <img> หรือพื้นสีพร้อมชื่อเมนู
+function createItemImage(item) {
+  const fallback = document.createElement("div");
+  fallback.className = "card-fallback";
+  fallback.textContent = item.name;
+
+  if (!item.image) return fallback;
+
+  const img = document.createElement("img");
+  img.src = item.image;
+  img.alt = item.name;
+  img.draggable = false;
+  img.className = "item-img";
+  img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
+  img.addEventListener("error", () => img.replaceWith(fallback), { once: true });
+  return img;
+}
+
+// ===== การ์ดเมนู =====
+function renderCard(cardEl, item) {
+  cardEl.innerHTML = "";
+
+  const imageBox = document.createElement("div");
+  imageBox.className = "card-image";
+  imageBox.appendChild(createItemImage(item));
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+  const name = document.createElement("h3");
+  name.className = "card-name";
+  name.textContent = item.name;
+  body.appendChild(name);
+
+  // ป้ายที่ขึ้นตอนลาก: ลากซ้าย = เก็บ, ลากขวา = ไม่เอา
+  const keepStamp = document.createElement("span");
+  keepStamp.className = "card-stamp stamp-keep";
+  keepStamp.textContent = "เก็บ ✓";
+  const rejectStamp = document.createElement("span");
+  rejectStamp.className = "card-stamp stamp-reject";
+  rejectStamp.textContent = "ไม่เอา ✕";
+
+  const winStamp = document.createElement("span");
+  winStamp.className = "card-stamp stamp-win";
+  winStamp.textContent = "ชนะเลย ♥";
+
+  cardEl.append(imageBox, body, keepStamp, rejectStamp, winStamp);
+}
+
+// ===== หน้าผลลัพธ์ =====
+function renderResult(item) {
+  els.resultImage.innerHTML = "";
+  els.resultImage.appendChild(createItemImage(item));
+  els.resultName.textContent = item.name;
+  launchConfetti();
+}
+
+// ===== หน้าเลือกหมวด: สร้างปุ่มจาก CATEGORIES =====
+function renderCategories() {
+  els.categoryGrid.innerHTML = "";
+  CATEGORIES.forEach((cat) => {
+    const btn = document.createElement("button");
+    btn.className = "category-card";
+    btn.dataset.category = cat.id;
+
+    const emoji = document.createElement("span");
+    emoji.className = "category-emoji";
+    emoji.textContent = cat.emoji;
+
+    const name = document.createElement("span");
+    name.className = "category-name";
+    name.textContent = cat.name;
+
+    btn.append(emoji, name);
+    els.categoryGrid.appendChild(btn);
+  });
+}
+
+// ===== ตัวช่วย =====
+// สับลำดับแบบสุ่ม (Fisher–Yates) คืนค่า array ใหม่ ไม่แก้ของเดิม
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// ===== เริ่มเกม =====
+function startCategory(categoryId) {
+  const category = CATEGORIES.find((c) => c.id === categoryId);
+  if (!category || category.items.length === 0) return;
+
+  game = {
+    category,
+    phase: "select",              // "select" = รอบคัดเลือก, "final" = รอบชิง
+    deck: shuffle(category.items), // แต่ละเมนูอยู่ในสำรับครั้งเดียว จึงไม่ซ้ำ
+    index: 0,                      // ใบที่กำลังแสดงอยู่
+    kept: [],                      // เมนูที่เก็บไว้
+    finalists: [],                 // เมนูในรอบชิง
+  };
+  renderRound();
+  showScreen("round");
+  showHintOnce();
+}
+
+// ===== แสดงหน้ารอบคัดเลือก / รอบชิง =====
+function renderRound() {
+  const isFinal = game.phase === "final";
+  const list = isFinal ? game.finalists : game.deck;
+  const current = list[game.index];
+  const hasNext = game.index + 1 < list.length;
+
+  els.roundScreen.classList.toggle("is-final", isFinal);
+  els.roundTitle.textContent = isFinal ? "รอบชิง!" : "เลือกเมนูที่สนใจ";
+  els.btnKeep.textContent = isFinal ? "← เลือกเมนูนี้" : "← เก็บ";
+
+  // ตัวนับ: จุด 5 จุดในรอบคัดเลือก, ซ่อนในรอบชิง
+  els.keptDots.hidden = isFinal;
+  if (!isFinal) {
+    els.keptDots.innerHTML = "";
+    for (let i = 0; i < KEEP_TARGET; i++) {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (i < game.kept.length ? " is-on" : "");
+      els.keptDots.appendChild(dot);
+    }
+    els.keptDots.setAttribute("aria-label", `เก็บแล้ว ${game.kept.length}/${KEEP_TARGET}`);
+  }
+
+  els.remaining.textContent = isFinal
+    ? `เหลือ ${game.finalists.length - game.index} เมนู`
+    : `เหลือ ${game.deck.length - game.index} ใบ`;
+
+  renderCard(els.currentCard, current);
+
+  // การ์ดข้างหลังแสดงเมนูถัดไปเลย (รูปจึงโหลดไว้ล่วงหน้าด้วย)
+  els.cardBehind.hidden = !hasNext;
+  if (hasNext) renderCard(els.cardBehind, list[game.index + 1]);
+  resetBehind();
+}
+
+// การ์ดข้างหลัง: progress 0 = เล็กอยู่ข้างหลัง, 1 = ขยายเต็มที่แทนใบบน
+function setBehindProgress(p) {
+  const y = 12 * (1 - p);
+  const s = 0.95 + 0.05 * p;
+  els.cardBehind.style.transform = `translateY(${y}px) scale(${s})`;
+}
+
+// กลับเป็นขนาดเล็กทันที ไม่มี animation (ใช้ตอนเปลี่ยนใบ)
+function resetBehind() {
+  const el = els.cardBehind;
+  el.style.transition = "none";
+  el.style.transform = "";
+  void el.offsetWidth;
+  el.style.transition = "";
+}
+
+// ===== รอบคัดเลือก =====
+function selectKeep() {
+  game.kept.push(game.deck[game.index]);
+  if (game.kept.length >= KEEP_TARGET) {
+    startFinal();
+    return;
+  }
+  nextSelectCard();
+}
+
+function selectReject() {
+  nextSelectCard();
+}
+
+function nextSelectCard() {
+  game.index++;
+  if (game.index < game.deck.length) {
+    renderRound();
+    return;
+  }
+  // การ์ดหมดก่อนเก็บครบ 5
+  const n = game.kept.length;
+  if (n === 0) showScreen("empty");
+  else if (n === 1) showWinner(game.kept[0]);
+  else startFinal();
+}
+
+// ===== รอบชิง =====
+function startFinal() {
+  game.phase = "final";
+  game.finalists = shuffle(game.kept);
+  game.index = 0;
+  renderRound();
+
+  // หน้าคั่นสั้นๆ ก่อนเข้ารอบชิง
+  document.getElementById("interlude-count").textContent = `ได้ ${game.finalists.length} เมนูแล้ว!`;
+  showScreen("interlude");
+  const gameAtStart = game;
+  setTimeout(() => {
+    if (game === gameAtStart && screens.interlude.classList.contains("is-active")) showScreen("round");
+  }, INTERLUDE_MS);
+}
+
+// ปัดซ้าย: เมนูนี้ชนะทันที
+function finalKeep() {
+  showWinner(game.finalists[game.index]);
+}
+
+// ปัดขวา: ตัดเมนูนี้ออก ถ้าเหลือเมนูเดียว เมนูนั้นชนะอัตโนมัติ
+function finalReject() {
+  game.index++;
+  const left = game.finalists.length - game.index;
+  if (left === 1) showWinner(game.finalists[game.index]);
+  else renderRound();
+}
+
+// ===== ผลลัพธ์ =====
+function showWinner(item) {
+  renderResult(item);
+  game = null; // จบเกม — ปุ่มปัดจะไม่ทำอะไรจนกว่าจะเริ่มเกมใหม่
+  showScreen("result");
+}
+
+// ปัดขึ้น / กดหัวใจ: เมนูที่กำลังแสดงชนะทันที (ใช้ได้ทั้งสองรอบ)
+function onWin() {
+  if (!game) return;
+  const list = game.phase === "select" ? game.deck : game.finalists;
+  showWinner(list[game.index]);
+}
+
+function onKeep() {
+  if (!game) return;
+  if (game.phase === "select") selectKeep();
+  else finalKeep();
+}
+
+function onReject() {
+  if (!game) return;
+  if (game.phase === "select") selectReject();
+  else finalReject();
+}
+
+// ===== การปัด =====
+const SWIPE_THRESHOLD = 0.3; // ลากเกิน 30% ของความกว้างการ์ด = ปัด
+const FLICK_SPEED = 0.5;     // สะบัดเร็วกว่านี้ (px ต่อ ms) = ปัด แม้ลากไม่ถึง 30%
+const FLICK_MIN_DIST = 30;   // แต่ต้องลากอย่างน้อยเท่านี้ (px) กันแตะเฉยๆ
+const FLY_MS = 300;          // เวลาการ์ดบินออก
+const SNAP_MS = 250;         // เวลาการ์ดเด้งกลับ
+
+let busy = false; // true ระหว่างการ์ดกำลังบินออก — กันกดซ้ำ
+let drag = null;
+
+function stamps() {
+  return {
+    keep: els.currentCard.querySelector(".stamp-keep"),
+    reject: els.currentCard.querySelector(".stamp-reject"),
+    win: els.currentCard.querySelector(".stamp-win"),
+  };
+}
+
+// ลากขึ้นมากกว่าลากข้าง = กำลังปัดขึ้น
+function isUpward(dx, dy) {
+  return -dy > Math.abs(dx);
+}
+
+function setStampOpacity(keep, reject, win) {
+  const s = stamps();
+  if (s.keep) s.keep.style.opacity = keep;
+  if (s.reject) s.reject.style.opacity = reject;
+  if (s.win) s.win.style.opacity = win;
+}
+
+function setCardPosition(dx, dy) {
+  const card = els.currentCard;
+  const y = dy < 0 ? dy : dy * 0.3; // ลากขึ้นได้เต็มที่ ลากลงขยับนิดเดียว
+  card.style.transform = `translate(${dx}px, ${y}px) rotate(${dx * 0.06}deg)`;
+  const full = card.offsetWidth * SWIPE_THRESHOLD;
+  const clamp = (v) => Math.min(Math.max(v, 0), 1);
+  if (isUpward(dx, dy)) setStampOpacity(0, 0, clamp(-dy / full));
+  else setStampOpacity(clamp(-dx / full), clamp(dx / full), 0);
+  // ยิ่งลากไกล การ์ดข้างหลังยิ่งขยายขึ้นมา
+  setBehindProgress(clamp(Math.max(Math.abs(dx), -dy) / full));
+}
+
+els.currentCard.addEventListener("pointerdown", (e) => {
+  if (busy || !game || drag) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  hideHint();
+  const card = els.currentCard;
+  try { card.setPointerCapture(e.pointerId); } catch (_) { /* บางเบราว์เซอร์ไม่รองรับ — ไม่เป็นไร */ }
+  card.classList.remove("is-anim");
+  card.classList.add("is-dragging");
+  els.cardBehind.classList.add("is-dragging");
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0,
+           lastX: e.clientX, lastY: e.clientY, lastT: e.timeStamp, vx: 0, vy: 0 };
+});
+
+els.currentCard.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.dx = e.clientX - drag.x0;
+  drag.dy = e.clientY - drag.y0;
+  const dt = e.timeStamp - drag.lastT;
+  if (dt > 0) {
+    // เฉลี่ยความเร็วให้นิ่งขึ้น
+    drag.vx = drag.vx * 0.5 + ((e.clientX - drag.lastX) / dt) * 0.5;
+    drag.vy = drag.vy * 0.5 + ((e.clientY - drag.lastY) / dt) * 0.5;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+    drag.lastT = e.timeStamp;
+  }
+  setCardPosition(drag.dx, drag.dy);
+});
+
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { dx, dy } = drag;
+  // ถ้าหยุดนิ่งก่อนปล่อยนิ้ว ไม่ถือว่าสะบัด
+  const stale = e.timeStamp - drag.lastT > 100;
+  const vx = stale ? 0 : drag.vx;
+  const vy = stale ? 0 : drag.vy;
+  drag = null;
+  els.currentCard.classList.remove("is-dragging");
+  els.cardBehind.classList.remove("is-dragging");
+
+  if (e.type === "pointercancel") { snapBack(); return; }
+
+  const limit = els.currentCard.offsetWidth * SWIPE_THRESHOLD;
+  if (isUpward(dx, dy)) {
+    const up = -dy;
+    if (up > limit || (-vy > FLICK_SPEED && up > FLICK_MIN_DIST)) flyOut("up");
+    else snapBack();
+    return;
+  }
+  const farEnough = Math.abs(dx) > limit;
+  const flicked = Math.abs(vx) > FLICK_SPEED && Math.abs(dx) > FLICK_MIN_DIST && Math.sign(vx) === Math.sign(dx);
+  if (farEnough || flicked) flyOut(dx < 0 ? "left" : "right");
+  else snapBack();
+}
+els.currentCard.addEventListener("pointerup", endDrag);
+els.currentCard.addEventListener("pointercancel", endDrag);
+
+function snapBack() {
+  const card = els.currentCard;
+  card.classList.add("is-anim");
+  card.style.transitionDuration = SNAP_MS + "ms";
+  setCardPosition(0, 0);
+  card.style.transform = "";
+}
+
+// การ์ดบินออก แล้วค่อยนับผล — ใช้ทั้งการปัด, ปุ่ม และคีย์บอร์ด
+function flyOut(dir) {
+  if (busy || !game) return;
+  busy = true;
+  hideHint();
+
+  const card = els.currentCard;
+  setStampOpacity(dir === "left" ? 1 : 0, dir === "right" ? 1 : 0, dir === "up" ? 1 : 0);
+  setBehindProgress(1); // ใบถัดไปขยายขึ้นมาแทน
+
+  card.classList.add("is-anim");
+  card.style.transitionDuration = FLY_MS + "ms";
+  if (dir === "up") {
+    const distance = window.innerHeight + card.offsetHeight;
+    card.style.transform = `translate(0, ${-distance}px)`;
+  } else {
+    const sign = dir === "left" ? -1 : 1;
+    const distance = window.innerWidth / 2 + card.offsetWidth * 1.2;
+    card.style.transform = `translate(${sign * distance}px, 40px) rotate(${sign * 25}deg)`;
+  }
+
+  const gameAtStart = game;
+  setTimeout(() => {
+    card.classList.remove("is-anim");
+    card.style.transform = "";
+    card.style.transitionDuration = "";
+    busy = false;
+    if (game !== gameAtStart) return; // ผู้เล่นออกจากเกมระหว่างการ์ดบิน
+    // ใบข้างหลังขยายเต็มแล้ว จึงสลับเป็นใบบนได้เลยโดยไม่มีรอยต่อ
+    if (dir === "up") onWin();
+    else if (dir === "left") onKeep();
+    else onReject();
+  }, FLY_MS);
+}
+
+els.btnKeep.addEventListener("click", () => flyOut("left"));
+els.btnReject.addEventListener("click", () => flyOut("right"));
+document.getElementById("btn-win").addEventListener("click", () => flyOut("up"));
+
+// คีย์บอร์ด: ลูกศรซ้าย = เก็บ, ลูกศรขวา = ไม่เอา, ลูกศรขึ้น = ชนะเลย
+document.addEventListener("keydown", (e) => {
+  if (!screens.round.classList.contains("is-active")) return;
+  if (e.key === "ArrowUp") { e.preventDefault(); flyOut("up"); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); flyOut("left"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); flyOut("right"); }
+});
+
+// ===== คำอธิบายครั้งแรก =====
+const hintEl = document.getElementById("swipe-hint");
+let hintShown = false;
+let hintTimer = null;
+
+function showHintOnce() {
+  if (hintShown) return;
+  hintShown = true;
+  hintEl.hidden = false;
+  hintTimer = setTimeout(hideHint, 4000);
+}
+
+function hideHint() {
+  clearTimeout(hintTimer);
+  hintEl.hidden = true;
+}
+
+// หน้า "ยังไม่ถูกใจเมนูไหนเลย" → สุ่ม 1 เมนูจากทั้งหมดในหมวด
+document.getElementById("btn-random").addEventListener("click", () => {
+  if (game) showWinner(pickRandom(game.category.items));
+});
+
+// ===== เอฟเฟกต์ฉลอง (CSS ล้วน) =====
+const CONFETTI_COLORS = ["#E8552D", "#2E9E5B", "#F5B700", "#FF8FA3", "#4C9BE8"];
+
+function launchConfetti() {
+  const box = document.getElementById("confetti");
+  box.innerHTML = "";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    piece.style.animationDelay = Math.random() * 0.6 + "s";
+    piece.style.animationDuration = 2.2 + Math.random() * 1.6 + "s";
+    piece.style.setProperty("--drift", (Math.random() * 120 - 60) + "px");
+    piece.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+    box.appendChild(piece);
+  }
+}
+
+// ===== ปุ่มต่างๆ =====
+document.addEventListener("click", (e) => {
+  const catBtn = e.target.closest("[data-category]");
+  if (catBtn) {
+    startCategory(catBtn.dataset.category);
+    return;
+  }
+  const goBtn = e.target.closest("[data-go]");
+  if (goBtn) showScreen(goBtn.dataset.go);
+});
+
+renderCategories();
