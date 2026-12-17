@@ -1,25 +1,32 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF6EC">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ปัดๆ">
   <title>ปัดๆ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <main class="app">
 
     <!-- 1. หน้าเริ่ม -->
-    <section class="screen is-active" id="screen-start">
+    <!-- ปัดไปทางไหนก็ได้ หรือแตะตรงไหนก็ได้ เพื่อเริ่ม -->
+    <section class="screen is-active" id="screen-start" aria-label="ปัดหรือแตะเพื่อเริ่ม">
       <div class="start-hero">
         <h1 class="app-title">ปัดๆ</h1>
-        <p class="tagline">ไม่รู้จะกินอะไร? ปัดๆ ก็รู้</p>
+        <p class="tagline">เลือกไม่ถูก? ปัดๆ ก็รู้</p>
       </div>
-      <button class="btn btn-primary btn-block" data-go="category">เริ่มเลย</button>
+      <p class="start-cta">ปัดเพื่อเริ่ม</p>
     </section>
 
     <!-- 2. หน้าเลือกหมวด -->
@@ -52,15 +59,15 @@
         </article>
         <div class="swipe-hint" id="swipe-hint" hidden>
           <p class="hint-line hint-win">↑ ปัดขึ้นหรือกด ♥ = ชนะเลย</p>
-          <p class="hint-line hint-keep">← ปัดซ้ายเพื่อเก็บ</p>
-          <p class="hint-line hint-reject">ปัดขวาเพื่อข้าม →</p>
+          <p class="hint-line hint-keep">ปัดขวาเพื่อเก็บ →</p>
+          <p class="hint-line hint-reject">← ปัดซ้ายเพื่อข้าม</p>
         </div>
       </div>
 
       <div class="actions">
-        <button class="btn btn-keep" id="btn-keep">← เก็บ</button>
+        <button class="btn btn-reject" id="btn-reject">← ไม่เอา</button>
         <button class="btn-win" id="btn-win" aria-label="เมนูนี้ชนะเลย" title="เมนูนี้ชนะเลย">♥</button>
-        <button class="btn btn-reject" id="btn-reject">ไม่เอา →</button>
+        <button class="btn btn-keep" id="btn-keep">เก็บ →</button>
       </div>
     </section>
 
@@ -74,10 +81,14 @@
     <!-- 5. หน้าผลลัพธ์ -->
     <section class="screen" id="screen-result">
       <div class="confetti" id="confetti" aria-hidden="true"></div>
-      <h2 class="result-heading">วันนี้กิน...</h2>
+      <h2 class="result-heading" id="result-heading">วันนี้กิน...</h2>
       <div class="result-image" id="result-image"></div>
       <h1 class="result-name" id="result-name">ผัดไทย</h1>
-      <button class="btn btn-primary btn-block" data-go="category">เล่นอีกครั้ง</button>
+      <div class="stack-buttons result-actions">
+        <a class="btn btn-primary btn-block btn-link" id="btn-maps" href="#" target="_blank" rel="noopener">📍
+          หาร้านใกล้ฉัน</a>
+        <button class="btn btn-outline btn-block" data-go="category">เล่นอีกครั้ง</button>
+      </div>
     </section>
 
     <!-- หน้า "ยังไม่ถูกใจเมนูไหนเลย" -->
@@ -96,7 +107,11 @@
   </main>
 
   <script src="data/food.js"></script>
+  <script src="data/dessert.js"></script>
+  <script src="data/activity.js"></script>
   <script src="data/categories.js"></script>
   <script src="app.js"></script>
+
 </body>
+
 </html>

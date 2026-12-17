@@ -20,8 +20,12 @@
 index.html
 style.css
 app.js
-data/       (food.js, categories.js)
-images/     (food/ รูป 30 รูป)
+manifest.json
+sw.js
+data/       (food.js, dessert.js, activity.js, categories.js)
+fonts/      (Kanit และ Sarabun สำหรับใช้งานออฟไลน์)
+icons/      (ไอคอนแอปสำหรับหน้าจอหลักมือถือ)
+images/     (food/, dessert/ และ activity/)
 ```
 
 ไฟล์อื่น (`CREDITS.md`, `DEPLOY.md`, โฟลเดอร์ `.claude`) อัปไปด้วยก็ไม่เป็นไร ไม่มีผลกับแอป
@@ -71,7 +75,7 @@ images/     (food/ รูป 30 รูป)
 ### อัปไฟล์
 1. ในหน้าที่เพิ่งสร้าง กดลิงก์ **uploading an existing file**
 2. เปิดโฟลเดอร์ `PADPADapp` ใน File Explorer
-3. เลือก `index.html`, `style.css`, `app.js`, โฟลเดอร์ `data` และโฟลเดอร์ `images` (กด Ctrl ค้างแล้วคลิกทีละอัน)
+3. เลือก `index.html`, `style.css`, `app.js`, `manifest.json`, `sw.js`, โฟลเดอร์ `data`, `fonts`, `icons` และ `images` (กด Ctrl ค้างแล้วคลิกทีละอัน)
 4. ลากทั้งหมดไปวางในหน้าเว็บ (ใช้ Chrome หรือ Edge จะลากโฟลเดอร์ได้)
 5. รอให้ไฟล์ขึ้นครบ แล้วกดปุ่มเขียว **Commit changes** ด้านล่าง
 
@@ -92,7 +96,8 @@ images/     (food/ รูป 30 รูป)
 ## หลังเผยแพร่: ตรวจบนมือถือ
 
 - [ ] เปิดลิงก์บนมือถือ (ใช้เน็ตมือถือ ไม่ใช่ Wi-Fi) เห็นหน้าเริ่มภายในประมาณ 3 วินาที
-- [ ] ฟอนต์เป็นแบบกลม (Mitr) ไม่ใช่ฟอนต์ธรรมดาของเครื่อง
+- [ ] ฟอนต์เป็น Kanit (หัวข้อ/ปุ่ม) + Sarabun (ข้อความ) ไม่ใช่ฟอนต์ธรรมดาของเครื่อง
+- [ ] ติดตั้งลงหน้าจอหลักมือถือได้ (Android: เมนู ⋮ → "เพิ่มลงในหน้าจอหลัก" / "ติดตั้งแอป", iPhone Safari: ปุ่มแชร์ → "เพิ่มไปยังหน้าจอโฮม") และเปิดเล่นตอนปิดเน็ตได้
 - [ ] เล่นจนจบได้ รูปขึ้นทุกใบ
 - [ ] ลองทั้ง iPhone (Safari) และ Android (Chrome) ถ้ามี
 - [ ] ส่งลิงก์ให้เพื่อนลองเล่น

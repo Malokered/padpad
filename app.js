@@ -34,6 +34,7 @@ let game = null;
 function showScreen(name) {
   Object.values(screens).forEach((el) => el.classList.remove("is-active"));
   screens[name].classList.add("is-active");
+  if (name === "start") resetStart();
 }
 
 // ===== รูปเมนู พร้อมภาพสำรองถ้ารูปโหลดไม่ขึ้น =====
@@ -70,7 +71,7 @@ function renderCard(cardEl, item) {
   name.textContent = item.name;
   body.appendChild(name);
 
-  // ป้ายที่ขึ้นตอนลาก: ลากซ้าย = เก็บ, ลากขวา = ไม่เอา
+  // ป้ายที่ขึ้นตอนลาก: ลากขวา = เก็บ, ลากซ้าย = ไม่เอา
   const keepStamp = document.createElement("span");
   keepStamp.className = "card-stamp stamp-keep";
   keepStamp.textContent = "เก็บ ✓";
@@ -86,15 +87,22 @@ function renderCard(cardEl, item) {
 }
 
 // ===== หน้าผลลัพธ์ =====
-function renderResult(item) {
+function renderResult(item, category) {
   els.resultImage.innerHTML = "";
   els.resultImage.appendChild(createItemImage(item));
   els.resultName.textContent = item.name;
+  // ข้อความหัวข้อและคำค้นตั้งได้ต่อหมวดใน data/categories.js
+  document.getElementById("result-heading").textContent = (category && category.resultHeading) || "วันนี้ได้...";
+  // ปุ่มเปิด Google Maps ค้นหาร้านใกล้ๆ (ไม่ต้องใช้ API key) — บนมือถือจะเปิดแอป Google Maps
+  document.getElementById("btn-maps").textContent = (category && category.mapsLabel) || "📍 หาร้านใกล้ฉัน";
+  document.getElementById("btn-maps").href =
+    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name + ((category && category.searchSuffix) || " ใกล้ฉัน"));
   launchConfetti();
 }
 
 // ===== หน้าเลือกหมวด: สร้างปุ่มจาก CATEGORIES =====
 function renderCategories() {
+
   els.categoryGrid.innerHTML = "";
   CATEGORIES.forEach((cat) => {
     const btn = document.createElement("button");
@@ -156,7 +164,7 @@ function renderRound() {
 
   els.roundScreen.classList.toggle("is-final", isFinal);
   els.roundTitle.textContent = isFinal ? "รอบชิง!" : "เลือกเมนูที่สนใจ";
-  els.btnKeep.textContent = isFinal ? "← เลือกเมนูนี้" : "← เก็บ";
+  els.btnKeep.textContent = isFinal ? "เลือกเมนูนี้ →" : "เก็บ →";
 
   // ตัวนับ: จุด 5 จุดในรอบคัดเลือก, ซ่อนในรอบชิง
   els.keptDots.hidden = isFinal;
@@ -241,12 +249,12 @@ function startFinal() {
   }, INTERLUDE_MS);
 }
 
-// ปัดซ้าย: เมนูนี้ชนะทันที
+// ปัดขวา: เมนูนี้ชนะทันที
 function finalKeep() {
   showWinner(game.finalists[game.index]);
 }
 
-// ปัดขวา: ตัดเมนูนี้ออก ถ้าเหลือเมนูเดียว เมนูนั้นชนะอัตโนมัติ
+// ปัดซ้าย: ตัดเมนูนี้ออก ถ้าเหลือเมนูเดียว เมนูนั้นชนะอัตโนมัติ
 function finalReject() {
   game.index++;
   const left = game.finalists.length - game.index;
@@ -256,7 +264,7 @@ function finalReject() {
 
 // ===== ผลลัพธ์ =====
 function showWinner(item) {
-  renderResult(item);
+  renderResult(item, game && game.category);
   game = null; // จบเกม — ปุ่มปัดจะไม่ทำอะไรจนกว่าจะเริ่มเกมใหม่
   showScreen("result");
 }
@@ -317,7 +325,7 @@ function setCardPosition(dx, dy) {
   const full = card.offsetWidth * SWIPE_THRESHOLD;
   const clamp = (v) => Math.min(Math.max(v, 0), 1);
   if (isUpward(dx, dy)) setStampOpacity(0, 0, clamp(-dy / full));
-  else setStampOpacity(clamp(-dx / full), clamp(dx / full), 0);
+  else setStampOpacity(clamp(dx / full), clamp(-dx / full), 0);
   // ยิ่งลากไกล การ์ดข้างหลังยิ่งขยายขึ้นมา
   setBehindProgress(clamp(Math.max(Math.abs(dx), -dy) / full));
 }
@@ -331,8 +339,10 @@ els.currentCard.addEventListener("pointerdown", (e) => {
   card.classList.remove("is-anim");
   card.classList.add("is-dragging");
   els.cardBehind.classList.add("is-dragging");
-  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0,
-           lastX: e.clientX, lastY: e.clientY, lastT: e.timeStamp, vx: 0, vy: 0 };
+  drag = {
+    id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0,
+    lastX: e.clientX, lastY: e.clientY, lastT: e.timeStamp, vx: 0, vy: 0
+  };
 });
 
 els.currentCard.addEventListener("pointermove", (e) => {
@@ -394,7 +404,7 @@ function flyOut(dir) {
   hideHint();
 
   const card = els.currentCard;
-  setStampOpacity(dir === "left" ? 1 : 0, dir === "right" ? 1 : 0, dir === "up" ? 1 : 0);
+  setStampOpacity(dir === "right" ? 1 : 0, dir === "left" ? 1 : 0, dir === "up" ? 1 : 0);
   setBehindProgress(1); // ใบถัดไปขยายขึ้นมาแทน
 
   card.classList.add("is-anim");
@@ -417,16 +427,82 @@ function flyOut(dir) {
     if (game !== gameAtStart) return; // ผู้เล่นออกจากเกมระหว่างการ์ดบิน
     // ใบข้างหลังขยายเต็มแล้ว จึงสลับเป็นใบบนได้เลยโดยไม่มีรอยต่อ
     if (dir === "up") onWin();
-    else if (dir === "left") onKeep();
+    else if (dir === "right") onKeep();
     else onReject();
   }, FLY_MS);
 }
 
-els.btnKeep.addEventListener("click", () => flyOut("left"));
-els.btnReject.addEventListener("click", () => flyOut("right"));
+els.btnKeep.addEventListener("click", () => flyOut("right"));
+els.btnReject.addEventListener("click", () => flyOut("left"));
 document.getElementById("btn-win").addEventListener("click", () => flyOut("up"));
 
-// คีย์บอร์ด: ลูกศรซ้าย = เก็บ, ลูกศรขวา = ไม่เอา, ลูกศรขึ้น = ชนะเลย
+// คีย์บอร์ด: ลูกศรขวา = เก็บ, ลูกศรซ้าย = ไม่เอา, ลูกศรขึ้น = ชนะเลย
+// ===== หน้าเริ่ม: ปัดไปทางไหนก็ได้ (หรือแตะ) เพื่อเริ่ม =====
+const startHero = screens.start.querySelector(".start-hero");
+const START_SWIPE_MIN = 40; // ปัดเกินนี้ (px) = ชื่อแอปบินออกตามทิศที่ปัด, น้อยกว่านี้ = นับเป็นแตะ
+let startDrag = null;
+let starting = false;
+
+function goFromStart(dx = 0, dy = 0) {
+  if (starting) return;
+  starting = true;
+  const dist = Math.hypot(dx, dy);
+  if (dist >= START_SWIPE_MIN) {
+    const k = (Math.max(window.innerWidth, window.innerHeight) * 1.2) / dist;
+    startHero.style.transition = "transform 250ms ease-in, opacity 250ms ease-in";
+    startHero.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    startHero.style.opacity = "0";
+    setTimeout(() => showScreen("category"), 250);
+  } else {
+    showScreen("category");
+  }
+}
+
+function resetStart() {
+  starting = false;
+  startDrag = null;
+  startHero.style.transition = "none";
+  startHero.style.transform = "";
+  startHero.style.opacity = "";
+}
+
+screens.start.addEventListener("pointerdown", (e) => {
+  if (starting || startDrag) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  startDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+  try { screens.start.setPointerCapture(e.pointerId); } catch (_) { /* ไม่เป็นไร */ }
+  startHero.style.transition = "none";
+});
+
+screens.start.addEventListener("pointermove", (e) => {
+  if (!startDrag || e.pointerId !== startDrag.id) return;
+  const dx = e.clientX - startDrag.x0;
+  const dy = e.clientY - startDrag.y0;
+  startHero.style.transform = `translate(${dx * 0.6}px, ${dy * 0.6}px)`; // ชื่อแอปขยับตามนิ้ว
+});
+
+screens.start.addEventListener("pointerup", (e) => {
+  if (!startDrag || e.pointerId !== startDrag.id) return;
+  const dx = e.clientX - startDrag.x0;
+  const dy = e.clientY - startDrag.y0;
+  startDrag = null;
+  goFromStart(dx, dy);
+});
+
+screens.start.addEventListener("pointercancel", () => {
+  startDrag = null;
+  startHero.style.transition = "transform 200ms ease-out";
+  startHero.style.transform = "";
+});
+
+// คีย์บอร์ดบนหน้าเริ่ม: Enter / Space / ลูกศร
+const START_KEYS = { ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100], Enter: [0, 0], " ": [0, 0] };
+document.addEventListener("keydown", (e) => {
+  if (!screens.start.classList.contains("is-active") || !(e.key in START_KEYS)) return;
+  e.preventDefault();
+  goFromStart(...START_KEYS[e.key]);
+});
+
 document.addEventListener("keydown", (e) => {
   if (!screens.round.classList.contains("is-active")) return;
   if (e.key === "ArrowUp") { e.preventDefault(); flyOut("up"); }
@@ -457,7 +533,7 @@ document.getElementById("btn-random").addEventListener("click", () => {
 });
 
 // ===== เอฟเฟกต์ฉลอง (CSS ล้วน) =====
-const CONFETTI_COLORS = ["#E8552D", "#2E9E5B", "#F5B700", "#FF8FA3", "#4C9BE8"];
+const CONFETTI_COLORS = ["#D62828", "#FFC300", "#141414", "#FFFFFF"];
 
 function launchConfetti() {
   const box = document.getElementById("confetti");
@@ -488,3 +564,10 @@ document.addEventListener("click", (e) => {
 });
 
 renderCategories();
+
+// ===== ลงทะเบียน Service Worker (PWA) =====
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
