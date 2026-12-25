@@ -28,6 +28,7 @@ const els = {
   cardBehind: document.getElementById("card-behind"),
   btnKeep: document.getElementById("btn-keep"),
   btnReject: document.getElementById("btn-reject"),
+  btnUndo: document.getElementById("btn-undo"),
 };
 
 // สถานะเกมปัจจุบัน — สร้างใหม่ทุกครั้งที่เริ่มเกม
@@ -211,6 +212,7 @@ function startCategory(categoryId) {
     index: 0,                      // ใบที่กำลังแสดงอยู่
     kept: [],                      // เมนูที่เก็บไว้
     finalists: [],                 // เมนูในรอบชิง
+    history: [],                   // ประวัติการปัดในรอบปัจจุบัน สำหรับปุ่มย้อนกลับ
   };
   renderRound();
   showScreen("round");
@@ -244,6 +246,8 @@ function renderRound() {
     ? `เหลือ ${game.finalists.length - game.index} เมนู`
     : `เหลือ ${game.deck.length - game.index} ใบ`;
 
+  els.btnUndo.disabled = game.history.length === 0;
+
   renderCard(els.currentCard, current);
 
   // การ์ดข้างหลังแสดงเมนูถัดไปเลย (รูปจึงโหลดไว้ล่วงหน้าด้วย)
@@ -270,6 +274,7 @@ function resetBehind() {
 
 // ===== รอบคัดเลือก =====
 function selectKeep() {
+  game.history.push({ action: "keep", index: game.index });
   game.kept.push(game.deck[game.index]);
   if (game.kept.length >= KEEP_TARGET) {
     startFinal();
@@ -279,6 +284,7 @@ function selectKeep() {
 }
 
 function selectReject() {
+  game.history.push({ action: "reject", index: game.index });
   nextSelectCard();
 }
 
@@ -300,6 +306,7 @@ function startFinal() {
   game.phase = "final";
   game.finalists = shuffle(game.kept);
   game.index = 0;
+  game.history = [];
   renderRound();
 
   // หน้าคั่นสั้นๆ ก่อนเข้ารอบชิง
@@ -318,10 +325,26 @@ function finalKeep() {
 
 // ปัดซ้าย: ตัดเมนูนี้ออก ถ้าเหลือเมนูเดียว เมนูนั้นชนะอัตโนมัติ
 function finalReject() {
+  game.history.push({ action: "reject", index: game.index });
   game.index++;
   const left = game.finalists.length - game.index;
   if (left === 1) showWinner(game.finalists[game.index]);
   else renderRound();
+}
+
+// ===== ย้อนกลับ (Undo) =====
+function onUndo() {
+  if (busy || !game || game.history.length === 0) return;
+  hideHint();
+  const prev = game.history.pop();
+  if (game.phase === "select" && prev.action === "keep") {
+    game.kept.pop();
+  }
+  game.index = prev.index;
+  renderRound();
+  els.currentCard.classList.remove("is-undo-in");
+  void els.currentCard.offsetWidth;
+  els.currentCard.classList.add("is-undo-in");
 }
 
 // ===== ผลลัพธ์ =====
@@ -496,6 +519,7 @@ function flyOut(dir) {
 
 els.btnKeep.addEventListener("click", () => flyOut("right"));
 els.btnReject.addEventListener("click", () => flyOut("left"));
+els.btnUndo.addEventListener("click", onUndo);
 document.getElementById("btn-win").addEventListener("click", () => flyOut("up"));
 
 // คีย์บอร์ด: ลูกศรขวา = เก็บ, ลูกศรซ้าย = ไม่เอา, ลูกศรขึ้น = ชนะเลย
@@ -570,6 +594,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowUp") { e.preventDefault(); flyOut("up"); }
   else if (e.key === "ArrowLeft") { e.preventDefault(); flyOut("left"); }
   else if (e.key === "ArrowRight") { e.preventDefault(); flyOut("right"); }
+  else if (e.key === "Backspace" || e.key === "z" || e.key === "Z") { e.preventDefault(); onUndo(); }
 });
 
 // ===== คำอธิบายครั้งแรก =====

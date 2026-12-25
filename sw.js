@@ -1,5 +1,5 @@
 // Service Worker ของแอป "ปัดๆ" — ทำให้ติดตั้งลงมือถือและเล่นแบบออฟไลน์ได้
-const CACHE_NAME = "padpad-v2";
+const CACHE_NAME = "padpad-v3";
 
 const CORE_ASSETS = [
   "./",

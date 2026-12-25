@@ -188,10 +188,11 @@ img { -webkit-touch-callout: none; }
   color: var(--ink);
   text-align: center;
 }
-.round-info { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.round-info { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.round-meta { display: flex; align-items: center; justify-content: center; gap: 10px; }
 #screen-round.is-final .screen-title { color: var(--red); }
 
-.kept-dots { display: flex; gap: 8px; }
+.kept-dots { display: flex; gap: 6px; }
 .kept-dots[hidden], .card[hidden] { display: none; }
 .dot {
   width: 14px; height: 14px;
@@ -202,12 +203,33 @@ img { -webkit-touch-callout: none; }
 .dot.is-on { background: var(--yellow); }
 
 .remaining {
-  min-width: 48px;
   font-family: var(--font-head);
-  font-size: .9rem;
+  font-size: .88rem;
   color: var(--text-soft);
-  text-align: right;
   white-space: nowrap;
+}
+
+.icon-btn-undo {
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 1.35rem;
+}
+.icon-btn-undo:disabled {
+  background: var(--muted-bg);
+  color: var(--text-soft);
+  opacity: .45;
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+}
+
+@keyframes undo-in {
+  from { opacity: .4; transform: translateY(-14px) scale(.96); }
+  to   { opacity: 1;  transform: none; }
+}
+.card.is-undo-in { animation: undo-in .2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .card.is-undo-in { animation: none; }
 }
 
 /* ===== Category ===== */

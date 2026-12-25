@@ -47,9 +47,12 @@
         <button class="icon-btn" data-go="category" aria-label="ออก">✕</button>
         <div class="round-info">
           <h2 class="screen-title" id="round-title">เลือกเมนูที่สนใจ</h2>
-          <div class="kept-dots" id="kept-dots"></div>
+          <div class="round-meta">
+            <div class="kept-dots" id="kept-dots"></div>
+            <span class="remaining" id="remaining"></span>
+          </div>
         </div>
-        <span class="remaining" id="remaining"></span>
+        <button class="icon-btn icon-btn-undo" id="btn-undo" aria-label="ย้อนกลับใบก่อนหน้า" title="ย้อนกลับ (Z)" disabled>↩</button>
       </header>
 
       <div class="card-stack" id="card-stack">

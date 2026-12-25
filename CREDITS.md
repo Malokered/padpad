@@ -80,7 +80,7 @@
 
 ## หมวดวันนี้ทำอะไรดี
 
-รูปสไตล์ 3D Clay สร้างด้วย AI ย่อเป็น 800×600 .webp (อัปเดตแล้ว 22/30 รูป)
+รูปสไตล์ 3D Clay สร้างด้วย AI ย่อเป็น 800×600 .webp ครบทั้ง 30 รูป
 
 | กิจกรรม | ไฟล์ | ที่มา |
 | --- | --- | --- |
@@ -104,8 +104,16 @@
 | ตู้เกม | `images/activity/arcade.webp` | ภาพสร้างด้วย AI |
 | ลานสเก็ตน้ำแข็ง | `images/activity/ice-skating.webp` | ภาพสร้างด้วย AI |
 | สระว่ายน้ำ | `images/activity/swimming.webp` | ภาพสร้างด้วย AI |
+| ฟิตเนส | `images/activity/gym.webp` | ภาพสร้างด้วย AI |
 | ตีแบดมินตัน | `images/activity/badminton.webp` | ภาพสร้างด้วย AI |
 | ปั่นจักรยาน | `images/activity/cycling.webp` | ภาพสร้างด้วย AI |
+| แทรมโพลีน | `images/activity/trampoline.webp` | ภาพสร้างด้วย AI |
+| โกคาร์ท | `images/activity/go-kart.webp` | ภาพสร้างด้วย AI |
+| ดูคอนเสิร์ต | `images/activity/concert.webp` | ภาพสร้างด้วย AI |
+| ปั้นเซรามิก | `images/activity/pottery.webp` | ภาพสร้างด้วย AI |
+| ปิกนิก | `images/activity/picnic.webp` | ภาพสร้างด้วย AI |
+| น้ำตก | `images/activity/waterfall.webp` | ภาพสร้างด้วย AI |
+| บ่อตกปลา | `images/activity/fishing.webp` | ภาพสร้างด้วย AI |
 
 ## ลิงก์สัญญาอนุญาต
 
