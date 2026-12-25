@@ -1,18 +1,23 @@
 /* ===== Design tokens — แบบ A "ป้ายร้านข้างทาง" =====
    พื้นขาว + แดง/เหลือง/ดำ เส้นขอบหนา เงาทึบเยื้อง แบบป้ายร้านอาหารไทย */
 :root {
-  --red: #D62828;          /* สีหลัก: หัวข้อ ปุ่มหลัก หัวใจ */
+  --red: #D62828;
+  /* สีหลัก: หัวข้อ ปุ่มหลัก หัวใจ */
   --red-dark: #A61E1E;
-  --yellow: #FFC300;       /* สีรอง: ไฮไลต์ ภาพสำรอง จุดนับ */
-  --ink: #141414;          /* ดำ: ตัวหนังสือ เส้นขอบ ปุ่มเก็บ */
+  --yellow: #FFE680;
+  /* สีรอง: ไฮไลต์ ภาพสำรอง จุดนับ */
+  --ink: #141414;
+  /* ดำ: ตัวหนังสือ เส้นขอบ ปุ่มเก็บ */
   --bg: #FFFFFF;
   --card: #FFFFFF;
   --text: var(--ink);
   --text-soft: #555555;
   --muted-bg: #F2F2F2;
 
-  --line: 2.5px solid var(--ink);   /* เส้นขอบมาตรฐาน */
-  --shadow: 4px 4px 0 var(--ink);   /* เงาทึบเยื้อง */
+  --line: 2.5px solid var(--ink);
+  /* เส้นขอบมาตรฐาน */
+  --shadow: 4px 4px 0 var(--ink);
+  /* เงาทึบเยื้อง */
   --shadow-lg: 6px 6px 0 var(--ink);
   --radius-card: 16px;
   --radius-btn: 12px;
@@ -23,9 +28,14 @@
   --font-body: "Sarabun", system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html, body {
+html,
+body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
@@ -36,14 +46,25 @@ html, body {
 
 body {
   overflow: hidden;
-  overscroll-behavior: none;     /* กันหน้าเด้ง/ดึงรีเฟรชบนมือถือ */
+  overscroll-behavior: none;
+  /* กันหน้าเด้ง/ดึงรีเฟรชบนมือถือ */
   -webkit-text-size-adjust: 100%;
 }
 
 /* กันซูมจากการแตะสองครั้งบนปุ่ม (iOS) และกันเมนูกดค้างบนรูป */
-button { touch-action: manipulation; }
-img { -webkit-touch-callout: none; }
-.card, .result-image { -webkit-touch-callout: none; -webkit-user-select: none; }
+button {
+  touch-action: manipulation;
+}
+
+img {
+  -webkit-touch-callout: none;
+}
+
+.card,
+.result-image {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
 
 .app {
   position: relative;
@@ -62,9 +83,21 @@ img { -webkit-touch-callout: none; }
   padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
   gap: 16px;
 }
-.screen.is-active { display: flex; animation: fade-in .2s ease; }
 
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.screen.is-active {
+  display: flex;
+  animation: fade-in .2s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
 
 /* ===== Buttons ===== */
 .btn {
@@ -80,24 +113,51 @@ img { -webkit-touch-callout: none; }
   transition: transform .08s, box-shadow .08s;
   user-select: none;
 }
+
 /* กดแล้วปุ่มยุบลงไปทับเงา เหมือนกดป้ายจริง */
-.btn:active, .btn-win:active, .icon-btn:active, .category-card:active {
+.btn:active,
+.btn-win:active,
+.icon-btn:active,
+.category-card:active {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--ink);
 }
-.btn:focus-visible, .icon-btn:focus-visible, .category-card:focus-visible, .btn-win:focus-visible {
+
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.category-card:focus-visible,
+.btn-win:focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 3px;
 }
-.btn-block { width: 100%; }
 
-.btn-primary { background: var(--red); color: #fff; }
-.btn-outline { background: var(--card); color: var(--ink); }
-.btn-keep    { background: var(--ink); color: var(--yellow); }
-.btn-reject  { background: var(--card); color: var(--ink); }
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--red);
+  color: #fff;
+}
+
+.btn-outline {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.btn-keep {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.btn-reject {
+  background: var(--card);
+  color: var(--ink);
+}
 
 .icon-btn {
-  width: 48px; height: 48px;
+  width: 48px;
+  height: 48px;
   flex: none;
   border: var(--line);
   border-radius: var(--radius-btn);
@@ -109,7 +169,11 @@ img { -webkit-touch-callout: none; }
   cursor: pointer;
   transition: transform .08s, box-shadow .08s;
 }
-.icon-btn-spacer { width: 48px; flex: none; }
+
+.icon-btn-spacer {
+  width: 48px;
+  flex: none;
+}
 
 /* ===== Start ===== */
 .start-hero {
@@ -121,6 +185,7 @@ img { -webkit-touch-callout: none; }
   text-align: center;
   gap: 14px;
 }
+
 .app-title {
   font-family: var(--font-head);
   font-size: clamp(5rem, 28vw, 8rem);
@@ -129,6 +194,7 @@ img { -webkit-touch-callout: none; }
   line-height: 1;
   text-shadow: 5px 5px 0 var(--ink);
 }
+
 /* คำโปรยเป็นแถบเหลืองเหมือนป้าย */
 .tagline {
   font-family: var(--font-head);
@@ -136,6 +202,7 @@ img { -webkit-touch-callout: none; }
   font-weight: 500;
   color: var(--ink);
 }
+
 #screen-start .tagline {
   padding: 6px 14px;
   background: var(--yellow);
@@ -151,7 +218,10 @@ img { -webkit-touch-callout: none; }
   -webkit-user-select: none;
   cursor: pointer;
 }
-.start-hero { will-change: transform; }
+
+.start-hero {
+  will-change: transform;
+}
 
 /* "ปัดเพื่อเริ่ม" กะพริบแบบหน้าเริ่มเกม */
 .start-cta {
@@ -165,12 +235,23 @@ img { -webkit-touch-callout: none; }
   animation: cta-blink 1.4s ease-in-out infinite;
   pointer-events: none;
 }
+
 @keyframes cta-blink {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: .2; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .2;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .start-cta { animation: none; }
+  .start-cta {
+    animation: none;
+  }
 }
 
 /* ===== Top bar ===== */
@@ -181,6 +262,7 @@ img { -webkit-touch-callout: none; }
   gap: 12px;
   min-height: 48px;
 }
+
 .screen-title {
   font-family: var(--font-head);
   font-size: 1.4rem;
@@ -188,19 +270,47 @@ img { -webkit-touch-callout: none; }
   color: var(--ink);
   text-align: center;
 }
-.round-info { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.round-meta { display: flex; align-items: center; justify-content: center; gap: 10px; }
-#screen-round.is-final .screen-title { color: var(--red); }
 
-.kept-dots { display: flex; gap: 6px; }
-.kept-dots[hidden], .card[hidden] { display: none; }
+.round-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.round-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#screen-round.is-final .screen-title {
+  color: var(--red);
+}
+
+.kept-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.kept-dots[hidden],
+.card[hidden] {
+  display: none;
+}
+
 .dot {
-  width: 14px; height: 14px;
+  width: 14px;
+  height: 14px;
   border-radius: 4px;
   background: var(--card);
   border: 2px solid var(--ink);
 }
-.dot.is-on { background: var(--yellow); }
+
+.dot.is-on {
+  background: var(--yellow);
+}
 
 .remaining {
   font-family: var(--font-head);
@@ -214,6 +324,7 @@ img { -webkit-touch-callout: none; }
   color: var(--ink);
   font-size: 1.35rem;
 }
+
 .icon-btn-undo:disabled {
   background: var(--muted-bg);
   color: var(--text-soft);
@@ -224,12 +335,25 @@ img { -webkit-touch-callout: none; }
 }
 
 @keyframes undo-in {
-  from { opacity: .4; transform: translateY(-14px) scale(.96); }
-  to   { opacity: 1;  transform: none; }
+  from {
+    opacity: .4;
+    transform: translateY(-14px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.card.is-undo-in { animation: undo-in .2s ease-out; }
+
+.card.is-undo-in {
+  animation: undo-in .2s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card.is-undo-in { animation: none; }
+  .card.is-undo-in {
+    animation: none;
+  }
 }
 
 /* ===== Category ===== */
@@ -245,6 +369,7 @@ img { -webkit-touch-callout: none; }
   padding: 2px 6px 14px 2px;
   overscroll-behavior: contain;
 }
+
 .category-card {
   position: relative;
   aspect-ratio: 1;
@@ -252,53 +377,123 @@ img { -webkit-touch-callout: none; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 28px 10px 14px;
+  overflow: hidden;
   border: var(--line);
   border-radius: var(--radius-card);
-  background: var(--yellow);
+  background-color: var(--yellow);
   box-shadow: var(--shadow-lg);
   color: var(--ink);
   cursor: pointer;
   transition: transform .08s, box-shadow .08s;
 }
+
+/* เลเยอร์ทับสีเหลืองเนยอ่อนๆ ให้ตัวหนังสือและไอคอนอ่านชัดบนรูปจริง */
+.category-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(255, 230, 128, .48) 0%, rgba(255, 230, 128, .78) 100%);
+  pointer-events: none;
+}
+
+.category-card.is-custom::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .58) 0%, rgba(255, 255, 255, .86) 100%);
+}
+
+.category-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .55;
+  pointer-events: none;
+}
+
 .category-card-wrap {
   position: relative;
   aspect-ratio: 1;
 }
+
 .category-card-wrap .category-card {
   width: 100%;
   height: 100%;
 }
+
 .category-card.is-custom {
+  background-color: var(--card);
+}
+
+.category-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
   background: var(--card);
-}
-.category-card.is-add {
-  background: var(--muted-bg);
-  border-style: dashed;
-  box-shadow: var(--shadow);
-}
-.category-emoji { font-size: 3.5rem; line-height: 1; }
-.category-card.is-add .category-emoji {
+  color: var(--ink);
   font-family: var(--font-head);
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--red);
+  font-size: .76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  box-shadow: 2px 2px 0 var(--ink);
 }
+
+.category-badge.is-left {
+  right: auto;
+  left: 10px;
+}
+
+.category-emoji {
+  position: relative;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 2.3rem;
+  line-height: 1;
+  flex: none;
+}
+
+.category-emoji svg {
+  width: 46px;
+  height: 46px;
+  display: block;
+}
+
+.category-card.is-custom .category-emoji {
+  background: var(--yellow);
+}
+
 .category-name {
-  padding: 0 10px;
+  position: relative;
+  z-index: 2;
+  padding: 0 4px;
   font-family: var(--font-head);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.25;
-  text-align: center;   /* ชื่อหมวดยาวขึ้นบรรทัดใหม่ได้ */
+  text-align: center;
+  /* ชื่อหมวดยาวขึ้นบรรทัดใหม่ได้ */
   word-break: break-word;
 }
-.category-meta {
-  font-family: var(--font-head);
-  font-size: .82rem;
-  font-weight: 500;
-  color: var(--text-soft);
+
+.category-add-btn {
+  flex: none;
 }
+
 .category-edit-btn {
   position: absolute;
   top: 8px;
@@ -316,6 +511,7 @@ img { -webkit-touch-callout: none; }
   box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
 }
+
 .category-edit-btn:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 var(--ink);
@@ -326,9 +522,11 @@ img { -webkit-touch-callout: none; }
   position: relative;
   flex: 1;
   min-height: 0;
-  margin-right: 6px;   /* เผื่อที่ให้เงาเยื้อง */
+  margin-right: 6px;
+  /* เผื่อที่ให้เงาเยื้อง */
   margin-bottom: 6px;
 }
+
 .card {
   position: absolute;
   inset: 0;
@@ -342,31 +540,47 @@ img { -webkit-touch-callout: none; }
   touch-action: none;
   user-select: none;
 }
+
 .card-behind {
   transform: translateY(12px) scale(.95);
   transition: transform 300ms ease-out;
   pointer-events: none;
 }
-.card-behind.is-dragging { transition: none; } /* ตามนิ้วทันทีตอนลาก */
+
+.card-behind.is-dragging {
+  transition: none;
+}
+
+/* ตามนิ้วทันทีตอนลาก */
 .card-image {
   position: relative;
-  flex: 3;            /* ~75% ของการ์ด */
+  flex: 3;
+  /* ~75% ของการ์ด */
   min-height: 0;
   background: var(--yellow);
   border-bottom: var(--line);
 }
+
 .card-image img {
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
   -webkit-user-drag: none;
 }
-.item-img { visibility: hidden; }
-.item-img.is-loaded { visibility: visible; }
+
+.item-img {
+  visibility: hidden;
+}
+
+.item-img.is-loaded {
+  visibility: visible;
+}
 
 /* ภาพสำรองตอนรูปโหลดไม่ขึ้น: พื้นเหลือง ตัวหนังสือแดง */
 .card-fallback {
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -378,6 +592,7 @@ img { -webkit-touch-callout: none; }
   font-weight: 700;
   text-align: center;
 }
+
 .card-body {
   flex: 1;
   display: flex;
@@ -385,6 +600,7 @@ img { -webkit-touch-callout: none; }
   justify-content: center;
   padding: 12px 20px;
 }
+
 .card-name {
   font-family: var(--font-head);
   font-size: clamp(1.6rem, 7vw, 2.2rem);
@@ -394,9 +610,19 @@ img { -webkit-touch-callout: none; }
 }
 
 /* ===== Swipe states ===== */
-.card.is-dragging { cursor: grabbing; transition: none; }
-#current-card { cursor: grab; will-change: transform; }
-.card.is-anim { transition: transform 300ms ease-out; }
+.card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+#current-card {
+  cursor: grab;
+  will-change: transform;
+}
+
+.card.is-anim {
+  transition: transform 300ms ease-out;
+}
 
 /* ป้ายที่ขึ้นบนการ์ดตอนลาก */
 .card-stamp {
@@ -413,9 +639,30 @@ img { -webkit-touch-callout: none; }
   opacity: 0;
   pointer-events: none;
 }
-.stamp-keep   { left: 20px;  background: var(--yellow); color: var(--ink); transform: rotate(-8deg); }
-.stamp-reject { right: 20px; background: var(--card);   color: var(--ink); transform: rotate(8deg); }
-.stamp-win    { left: 50%; top: auto; bottom: 30%; background: var(--red); color: #fff; transform: translateX(-50%); white-space: nowrap; }
+
+.stamp-keep {
+  left: 20px;
+  background: var(--yellow);
+  color: var(--ink);
+  transform: rotate(-8deg);
+}
+
+.stamp-reject {
+  right: 20px;
+  background: var(--card);
+  color: var(--ink);
+  transform: rotate(8deg);
+}
+
+.stamp-win {
+  left: 50%;
+  top: auto;
+  bottom: 30%;
+  background: var(--red);
+  color: #fff;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
 
 /* ===== First-time hint ===== */
 .swipe-hint {
@@ -429,10 +676,15 @@ img { -webkit-touch-callout: none; }
   gap: 18px;
   border-radius: var(--radius-card);
   background: rgba(20, 20, 20, .75);
-  pointer-events: none; /* ลากการ์ดทะลุได้ */
+  pointer-events: none;
+  /* ลากการ์ดทะลุได้ */
   animation: fade-in .3s ease;
 }
-.swipe-hint[hidden] { display: none; }
+
+.swipe-hint[hidden] {
+  display: none;
+}
+
 .hint-line {
   padding: 10px 20px;
   border: var(--line);
@@ -442,9 +694,21 @@ img { -webkit-touch-callout: none; }
   font-size: 1.25rem;
   font-weight: 600;
 }
-.hint-win    { background: var(--red); color: #fff; }
-.hint-keep   { background: var(--yellow); color: var(--ink); }
-.hint-reject { background: var(--card); color: var(--ink); }
+
+.hint-win {
+  background: var(--red);
+  color: #fff;
+}
+
+.hint-keep {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.hint-reject {
+  background: var(--card);
+  color: var(--ink);
+}
 
 /* ===== Actions ===== */
 .actions {
@@ -454,11 +718,17 @@ img { -webkit-touch-callout: none; }
   gap: 12px;
   padding-right: 4px;
 }
-.actions .btn { padding: 0 6px; font-size: .95rem; white-space: nowrap; }
+
+.actions .btn {
+  padding: 0 6px;
+  font-size: .95rem;
+  white-space: nowrap;
+}
 
 /* ปุ่มหัวใจตรงกลาง = เมนูนี้ชนะเลย */
 .btn-win {
-  width: 64px; height: 64px;
+  width: 64px;
+  height: 64px;
   border: var(--line);
   border-radius: 50%;
   background: var(--red);
@@ -472,13 +742,17 @@ img { -webkit-touch-callout: none; }
 }
 
 /* ===== Interlude: ป้ายเหลืองเต็มจอ ===== */
-#screen-interlude { background: var(--yellow); }
+#screen-interlude {
+  background: var(--yellow);
+}
+
 .interlude {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .interlude-text {
   font-family: var(--font-head);
   font-size: 2.2rem;
@@ -487,10 +761,18 @@ img { -webkit-touch-callout: none; }
   text-align: center;
   line-height: 1.35;
 }
-#interlude-count { color: var(--red); }
+
+#interlude-count {
+  color: var(--red);
+}
 
 /* ===== Result ===== */
-#screen-result { align-items: center; text-align: center; overflow: hidden; }
+#screen-result {
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
 .result-heading {
   margin-top: 12px;
   font-family: var(--font-head);
@@ -498,6 +780,7 @@ img { -webkit-touch-callout: none; }
   font-weight: 600;
   color: var(--ink);
 }
+
 .result-image {
   position: relative;
   width: calc(100% - 6px);
@@ -511,7 +794,14 @@ img { -webkit-touch-callout: none; }
   box-shadow: var(--shadow-lg);
   background: var(--yellow);
 }
-.result-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.result-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .result-name {
   font-family: var(--font-head);
   font-size: clamp(2.6rem, 13vw, 3.6rem);
@@ -519,19 +809,39 @@ img { -webkit-touch-callout: none; }
   color: var(--red);
   line-height: 1.15;
 }
-.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
 .confetti-piece {
   position: absolute;
   top: -20px;
-  width: 9px; height: 14px;
+  width: 9px;
+  height: 14px;
   border: 1.5px solid var(--ink);
   opacity: 0;
   animation: confetti-fall linear forwards;
 }
+
 @keyframes confetti-fall {
-  0%   { transform: translate(0, 0) rotate(0); opacity: 1; }
-  85%  { opacity: 1; }
-  100% { transform: translate(var(--drift), 105vh) rotate(var(--spin)); opacity: 0; }
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0;
+  }
 }
 
 /* ===== Empty ===== */
@@ -544,9 +854,25 @@ img { -webkit-touch-callout: none; }
   gap: 12px;
   text-align: center;
 }
-.empty-emoji { font-size: 4rem; }
-.stack-buttons { display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
-.result-actions { width: 100%; position: relative; z-index: 6; } /* อยู่เหนือ confetti */
+
+.empty-emoji {
+  font-size: 4rem;
+}
+
+.stack-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.result-actions {
+  width: 100%;
+  position: relative;
+  z-index: 6;
+}
+
+/* อยู่เหนือ confetti */
 
 /* ลิงก์ที่หน้าตาเป็นปุ่ม */
 .btn-link {
@@ -555,6 +881,7 @@ img { -webkit-touch-callout: none; }
   justify-content: center;
   text-decoration: none;
 }
+
 .btn-link[hidden],
 .icon-btn[hidden],
 .icon-btn-spacer[hidden],
@@ -570,6 +897,7 @@ img { -webkit-touch-callout: none; }
   background: var(--red);
   color: #fff;
 }
+
 .editor-body {
   flex: 1;
   min-height: 0;
@@ -581,23 +909,27 @@ img { -webkit-touch-callout: none; }
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
 .editor-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
+
 .field-label {
   font-family: var(--font-head);
   font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
+
 .count-badge {
   padding: 2px 10px;
   border: 2px solid var(--ink);
@@ -608,6 +940,7 @@ img { -webkit-touch-callout: none; }
   font-weight: 600;
   color: var(--ink);
 }
+
 .count-badge.is-ready {
   background: var(--yellow);
 }
@@ -617,6 +950,7 @@ img { -webkit-touch-callout: none; }
   grid-template-columns: repeat(5, 1fr);
   gap: 8px;
 }
+
 .emoji-opt {
   height: 44px;
   border: 2px solid var(--ink);
@@ -627,9 +961,11 @@ img { -webkit-touch-callout: none; }
   box-shadow: 2px 2px 0 var(--ink);
   transition: transform .08s, box-shadow .08s, background .1s;
 }
+
 .emoji-opt.is-selected {
   background: var(--yellow);
 }
+
 .emoji-opt:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 var(--ink);
@@ -639,6 +975,7 @@ img { -webkit-touch-callout: none; }
   display: flex;
   gap: 10px;
 }
+
 .input {
   width: 100%;
   min-height: 48px;
@@ -652,10 +989,12 @@ img { -webkit-touch-callout: none; }
   font-weight: 500;
   box-shadow: 3px 3px 0 var(--ink);
 }
+
 .input:focus {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
 }
+
 .input-emoji {
   width: 64px;
   flex: none;
@@ -679,6 +1018,7 @@ img { -webkit-touch-callout: none; }
   cursor: pointer;
   user-select: none;
 }
+
 .toggle-row input[type="checkbox"] {
   width: 22px;
   height: 22px;
@@ -697,9 +1037,11 @@ img { -webkit-touch-callout: none; }
   background: var(--muted-bg);
   box-shadow: var(--shadow);
 }
+
 .draft-photo-wrap {
   position: relative;
 }
+
 .draft-photo-btn {
   display: flex;
   align-items: center;
@@ -713,12 +1055,14 @@ img { -webkit-touch-callout: none; }
   overflow: hidden;
   cursor: pointer;
 }
+
 .draft-photo-preview {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
+
 .draft-photo-placeholder {
   padding: 12px;
   font-family: var(--font-head);
@@ -727,6 +1071,7 @@ img { -webkit-touch-callout: none; }
   color: var(--text-soft);
   text-align: center;
 }
+
 .draft-photo-clear {
   position: absolute;
   top: 8px;
@@ -747,6 +1092,7 @@ img { -webkit-touch-callout: none; }
   display: flex;
   gap: 8px;
 }
+
 .btn-add-item {
   min-height: 48px;
   padding: 0 16px;
@@ -761,6 +1107,7 @@ img { -webkit-touch-callout: none; }
   flex-direction: column;
   gap: 10px;
 }
+
 .editor-item {
   display: flex;
   align-items: center;
@@ -771,6 +1118,7 @@ img { -webkit-touch-callout: none; }
   background: var(--card);
   box-shadow: 3px 3px 0 var(--ink);
 }
+
 .editor-item-thumb {
   width: 64px;
   height: 48px;
@@ -785,15 +1133,18 @@ img { -webkit-touch-callout: none; }
   padding: 0;
   cursor: pointer;
 }
+
 .editor-item-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
+
 .editor-item-thumb-empty {
   font-size: 1.2rem;
 }
+
 .editor-item-name {
   flex: 1;
   min-width: 0;
@@ -807,11 +1158,13 @@ img { -webkit-touch-callout: none; }
   font-size: 1rem;
   font-weight: 500;
 }
+
 .editor-item-name:focus {
   border-color: var(--ink);
   background: var(--muted-bg);
   outline: none;
 }
+
 .editor-item-del {
   width: 40px;
   height: 40px;
@@ -824,6 +1177,7 @@ img { -webkit-touch-callout: none; }
   font-weight: 700;
   cursor: pointer;
 }
+
 .editor-item-del:active {
   background: var(--red);
   color: #fff;
@@ -835,6 +1189,7 @@ img { -webkit-touch-callout: none; }
   gap: 8px;
   padding-right: 4px;
 }
+
 .editor-error {
   font-family: var(--font-head);
   font-size: .92rem;

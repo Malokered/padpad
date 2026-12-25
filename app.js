@@ -114,6 +114,37 @@ function renderResult(item, category) {
   launchConfetti();
 }
 
+// ===== ไอคอน SVG ลายเส้นหนาให้เข้ากับสไตล์ป้ายร้าน =====
+const CATEGORY_ICONS = {
+  food: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <path d="M16 14c0-2.5 2-2.5 2-5M22 13c0-2.5 2-2.5 2-5" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M27 21L41 9M31 22L42 15" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M8 22h32a16 16 0 0 1-32 0Z" fill="#D62828" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M11 27.5h26" stroke="#FFE680" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M17 38.5h14" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M13 22c2-3 5-3 7 0s5 3 7 0 5-3 7 0" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`,
+  dessert: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <path d="M26 7l-3 12" stroke="#D62828" stroke-width="4" stroke-linecap="round"/>
+    <path d="M26 7l-3 12" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14 19a10 10 0 0 1 20 0" fill="#FFFFFF" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M13 19h22l-3 22H16l-3-22Z" fill="#F4B886" stroke="#141414" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M11 19h26" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M14.5 26h19" stroke="#FFE680" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="20" cy="36" r="2.2" fill="#141414"/>
+    <circle cx="25.5" cy="37" r="2.2" fill="#141414"/>
+    <circle cx="29" cy="33.5" r="2.2" fill="#141414"/>
+    <circle cx="22.5" cy="32.5" r="2.1" fill="#141414"/>
+  </svg>`,
+  activity: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <circle cx="22" cy="26" r="15" fill="#D62828" stroke="#141414" stroke-width="2.6"/>
+    <circle cx="22" cy="26" r="9.5" fill="#FFFFFF" stroke="#141414" stroke-width="2.4"/>
+    <circle cx="22" cy="26" r="4.2" fill="#FFE680" stroke="#141414" stroke-width="2.2"/>
+    <path d="M22 26L38 10" stroke="#141414" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M33 9l6 1-1 6-5-2-2-5h2Z" fill="#FFE680" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/>
+  </svg>`,
+};
+
 // ===== หน้าเลือกหมวด: สร้างปุ่มจาก CATEGORIES + หมวดที่ผู้ใช้สร้างเอง =====
 function renderCategories() {
   els.categoryGrid.innerHTML = "";
@@ -123,15 +154,33 @@ function renderCategories() {
     btn.className = "category-card";
     btn.dataset.category = cat.id;
 
+    const coverSrc = cat.coverImage || (cat.items.find((it) => it.image) || {}).image;
+    if (coverSrc) {
+      const bg = document.createElement("img");
+      bg.src = coverSrc;
+      bg.alt = "";
+      bg.setAttribute("aria-hidden", "true");
+      bg.draggable = false;
+      bg.className = "category-bg";
+      bg.addEventListener("error", () => bg.remove(), { once: true });
+      btn.appendChild(bg);
+    }
+
+    const badge = document.createElement("span");
+    badge.className = "category-badge";
+    const unit = cat.id === "activity" ? "กิจกรรม" : "เมนู";
+    badge.textContent = `${cat.items.length} ${unit}`;
+
     const emoji = document.createElement("span");
     emoji.className = "category-emoji";
-    emoji.textContent = cat.emoji;
+    if (CATEGORY_ICONS[cat.id]) emoji.innerHTML = CATEGORY_ICONS[cat.id];
+    else emoji.textContent = cat.emoji;
 
     const name = document.createElement("span");
     name.className = "category-name";
     name.textContent = cat.name;
 
-    btn.append(emoji, name);
+    btn.append(badge, emoji, name);
     els.categoryGrid.appendChild(btn);
   });
 
@@ -143,6 +192,22 @@ function renderCategories() {
     btn.className = "category-card is-custom";
     btn.dataset.category = cat.id;
 
+    const coverSrc = (cat.items.find((it) => it.image) || {}).image;
+    if (coverSrc) {
+      const bg = document.createElement("img");
+      bg.src = coverSrc;
+      bg.alt = "";
+      bg.setAttribute("aria-hidden", "true");
+      bg.draggable = false;
+      bg.className = "category-bg";
+      bg.addEventListener("error", () => bg.remove(), { once: true });
+      btn.appendChild(bg);
+    }
+
+    const badge = document.createElement("span");
+    badge.className = "category-badge is-left";
+    badge.textContent = `${cat.items.length} การ์ด`;
+
     const emoji = document.createElement("span");
     emoji.className = "category-emoji";
     emoji.textContent = cat.emoji || "⭐";
@@ -151,11 +216,7 @@ function renderCategories() {
     name.className = "category-name";
     name.textContent = cat.name;
 
-    const meta = document.createElement("span");
-    meta.className = "category-meta";
-    meta.textContent = `${cat.items.length} การ์ด`;
-
-    btn.append(emoji, name, meta);
+    btn.append(badge, emoji, name);
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
@@ -168,21 +229,6 @@ function renderCategories() {
     wrap.append(btn, editBtn);
     els.categoryGrid.appendChild(wrap);
   });
-
-  const addBtn = document.createElement("button");
-  addBtn.className = "category-card is-add";
-  addBtn.id = "btn-create-category";
-
-  const plus = document.createElement("span");
-  plus.className = "category-emoji";
-  plus.textContent = "+";
-
-  const addName = document.createElement("span");
-  addName.className = "category-name";
-  addName.textContent = "สร้างหมวดเอง";
-
-  addBtn.append(plus, addName);
-  els.categoryGrid.appendChild(addBtn);
 }
 
 // ===== ตัวช่วย =====
@@ -620,7 +666,7 @@ document.getElementById("btn-random").addEventListener("click", () => {
 });
 
 // ===== เอฟเฟกต์ฉลอง (CSS ล้วน) =====
-const CONFETTI_COLORS = ["#D62828", "#FFC300", "#141414", "#FFFFFF"];
+const CONFETTI_COLORS = ["#D62828", "#FFE680", "#141414", "#FFFFFF"];
 
 function launchConfetti() {
   const box = document.getElementById("confetti");
@@ -964,6 +1010,6 @@ CustomStore.loadAll().then((list) => {
 // ===== ลงทะเบียน Service Worker (PWA) =====
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(() => { });
   });
 }
