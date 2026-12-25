@@ -1,10 +1,11 @@
 // Service Worker ของแอป "ปัดๆ" — ทำให้ติดตั้งลงมือถือและเล่นแบบออฟไลน์ได้
-const CACHE_NAME = "padpad-v1";
+const CACHE_NAME = "padpad-v2";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./custom-store.js",
   "./app.js",
   "./manifest.json",
   "./data/categories.js",

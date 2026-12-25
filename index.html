@@ -104,12 +104,80 @@
       </div>
     </section>
 
+    <!-- 6. หน้าสร้าง/แก้ไขหมวดเอง -->
+    <section class="screen" id="screen-editor">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-editor-back" aria-label="ย้อนกลับ">←</button>
+        <h2 class="screen-title" id="editor-title">สร้างหมวดเอง</h2>
+        <button class="icon-btn icon-btn-danger" id="btn-editor-delete" aria-label="ลบหมวดนี้" title="ลบหมวดนี้" hidden>🗑</button>
+        <span class="icon-btn-spacer" id="editor-spacer"></span>
+      </header>
+
+      <div class="editor-body">
+        <div class="editor-section">
+          <label class="field-label" for="editor-name">ชื่อหมวดและไอคอน</label>
+          <div class="emoji-picker" id="emoji-picker" aria-label="เลือกไอคอน">
+            <button type="button" class="emoji-opt is-selected" data-emoji="⭐">⭐</button>
+            <button type="button" class="emoji-opt" data-emoji="🍽️">🍽️</button>
+            <button type="button" class="emoji-opt" data-emoji="🧋">🧋</button>
+            <button type="button" class="emoji-opt" data-emoji="🎯">🎯</button>
+            <button type="button" class="emoji-opt" data-emoji="🎬">🎬</button>
+            <button type="button" class="emoji-opt" data-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-opt" data-emoji="👕">👕</button>
+            <button type="button" class="emoji-opt" data-emoji="🎮">🎮</button>
+            <button type="button" class="emoji-opt" data-emoji="🎵">🎵</button>
+            <button type="button" class="emoji-opt" data-emoji="🎁">🎁</button>
+          </div>
+          <div class="name-row">
+            <input type="text" id="editor-emoji" class="input input-emoji" value="⭐" maxlength="4" aria-label="อีโมจิหมวด">
+            <input type="text" id="editor-name" class="input" placeholder="เช่น ร้านแถวออฟฟิศ, หนังที่จะดู" maxlength="40">
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="editor-show-maps" checked>
+          <span>แสดงปุ่มค้นหาใน Google Maps หน้าผลลัพธ์</span>
+        </label>
+
+        <div class="editor-section">
+          <div class="section-head">
+            <span class="field-label">การ์ดในหมวด</span>
+            <span class="count-badge" id="editor-count-badge">0/5 ขั้นต่ำ</span>
+          </div>
+
+          <div class="add-card-box">
+            <div class="draft-photo-wrap" id="draft-photo-wrap">
+              <label class="draft-photo-btn" for="add-item-file" id="draft-photo-label">
+                <img id="draft-photo-preview" class="draft-photo-preview" alt="ตัวอย่างรูป" hidden>
+                <span id="draft-photo-placeholder" class="draft-photo-placeholder">📷 แตะเลือกรูปการ์ด (ไม่บังคับ)</span>
+              </label>
+              <button type="button" class="draft-photo-clear" id="btn-clear-draft-img" aria-label="ลบรูป" hidden>✕</button>
+              <input type="file" id="add-item-file" accept="image/*" hidden>
+            </div>
+            <div class="add-item-row">
+              <input type="text" id="add-item-name" class="input" placeholder="ชื่อรายการ เช่น ผัดไทย" maxlength="50">
+              <button type="button" class="btn btn-keep btn-add-item" id="btn-add-item">+ เพิ่ม</button>
+            </div>
+          </div>
+
+          <ul class="editor-item-list" id="editor-item-list"></ul>
+          <input type="file" id="replace-item-file" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <footer class="editor-footer">
+        <p class="editor-error" id="editor-error" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary btn-block" id="btn-editor-save">บันทึกหมวด</button>
+      </footer>
+    </section>
+
   </main>
 
   <script src="data/food.js"></script>
   <script src="data/dessert.js"></script>
   <script src="data/activity.js"></script>
   <script src="data/categories.js"></script>
+  <script src="custom-store.js"></script>
   <script src="app.js"></script>
 
 </body>

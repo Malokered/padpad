@@ -2,6 +2,7 @@
 // M5: กติกาครบ + การปัดด้วยนิ้ว/เมาส์, ปุ่ม, คีย์บอร์ด
 
 const KEEP_TARGET = 5; // จำนวนเมนูที่ต้องเก็บก่อนเข้ารอบชิง
+const CUSTOM_MIN_ITEMS = 5; // จำนวนการ์ดขั้นต่ำสำหรับหมวดที่ผู้ใช้สร้างเอง
 
 const screens = {
   start: document.getElementById("screen-start"),
@@ -10,6 +11,7 @@ const screens = {
   interlude: document.getElementById("screen-interlude"),
   result: document.getElementById("screen-result"),
   empty: document.getElementById("screen-empty"),
+  editor: document.getElementById("screen-editor"),
 };
 
 const INTERLUDE_MS = 1500; // หน้าคั่นก่อนรอบชิง
@@ -30,6 +32,12 @@ const els = {
 
 // สถานะเกมปัจจุบัน — สร้างใหม่ทุกครั้งที่เริ่มเกม
 let game = null;
+// หมวดที่ผู้ใช้สร้างเอง (โหลดจาก IndexedDB)
+let customCategories = [];
+
+function getAllCategories() {
+  return CATEGORIES.concat(customCategories);
+}
 
 function showScreen(name) {
   Object.values(screens).forEach((el) => el.classList.remove("is-active"));
@@ -94,16 +102,21 @@ function renderResult(item, category) {
   // ข้อความหัวข้อและคำค้นตั้งได้ต่อหมวดใน data/categories.js
   document.getElementById("result-heading").textContent = (category && category.resultHeading) || "วันนี้ได้...";
   // ปุ่มเปิด Google Maps ค้นหาร้านใกล้ๆ (ไม่ต้องใช้ API key) — บนมือถือจะเปิดแอป Google Maps
-  document.getElementById("btn-maps").textContent = (category && category.mapsLabel) || "📍 หาร้านใกล้ฉัน";
-  document.getElementById("btn-maps").href =
-    "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name + ((category && category.searchSuffix) || " ใกล้ฉัน"));
+  const btnMaps = document.getElementById("btn-maps");
+  const showMaps = !category || category.showMaps !== false;
+  btnMaps.hidden = !showMaps;
+  if (showMaps) {
+    btnMaps.textContent = (category && category.mapsLabel) || "📍 หาร้านใกล้ฉัน";
+    btnMaps.href =
+      "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name + ((category && category.searchSuffix) || " ใกล้ฉัน"));
+  }
   launchConfetti();
 }
 
-// ===== หน้าเลือกหมวด: สร้างปุ่มจาก CATEGORIES =====
+// ===== หน้าเลือกหมวด: สร้างปุ่มจาก CATEGORIES + หมวดที่ผู้ใช้สร้างเอง =====
 function renderCategories() {
-
   els.categoryGrid.innerHTML = "";
+
   CATEGORIES.forEach((cat) => {
     const btn = document.createElement("button");
     btn.className = "category-card";
@@ -120,6 +133,55 @@ function renderCategories() {
     btn.append(emoji, name);
     els.categoryGrid.appendChild(btn);
   });
+
+  customCategories.forEach((cat) => {
+    const wrap = document.createElement("div");
+    wrap.className = "category-card-wrap";
+
+    const btn = document.createElement("button");
+    btn.className = "category-card is-custom";
+    btn.dataset.category = cat.id;
+
+    const emoji = document.createElement("span");
+    emoji.className = "category-emoji";
+    emoji.textContent = cat.emoji || "⭐";
+
+    const name = document.createElement("span");
+    name.className = "category-name";
+    name.textContent = cat.name;
+
+    const meta = document.createElement("span");
+    meta.className = "category-meta";
+    meta.textContent = `${cat.items.length} การ์ด`;
+
+    btn.append(emoji, name, meta);
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "category-edit-btn";
+    editBtn.dataset.editCategory = cat.id;
+    editBtn.setAttribute("aria-label", `แก้ไขหมวด ${cat.name}`);
+    editBtn.title = "แก้ไขหมวด";
+    editBtn.textContent = "✎";
+
+    wrap.append(btn, editBtn);
+    els.categoryGrid.appendChild(wrap);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "category-card is-add";
+  addBtn.id = "btn-create-category";
+
+  const plus = document.createElement("span");
+  plus.className = "category-emoji";
+  plus.textContent = "+";
+
+  const addName = document.createElement("span");
+  addName.className = "category-name";
+  addName.textContent = "สร้างหมวดเอง";
+
+  addBtn.append(plus, addName);
+  els.categoryGrid.appendChild(addBtn);
 }
 
 // ===== ตัวช่วย =====
@@ -139,7 +201,7 @@ function pickRandom(list) {
 
 // ===== เริ่มเกม =====
 function startCategory(categoryId) {
-  const category = CATEGORIES.find((c) => c.id === categoryId);
+  const category = getAllCategories().find((c) => c.id === categoryId);
   if (!category || category.items.length === 0) return;
 
   game = {
@@ -552,8 +614,313 @@ function launchConfetti() {
   }
 }
 
+// ===== หน้าสร้าง/แก้ไขหมวดเอง =====
+const editorEls = {
+  title: document.getElementById("editor-title"),
+  body: document.querySelector("#screen-editor .editor-body"),
+  btnBack: document.getElementById("btn-editor-back"),
+  btnDelete: document.getElementById("btn-editor-delete"),
+  spacer: document.getElementById("editor-spacer"),
+  emojiPicker: document.getElementById("emoji-picker"),
+  emojiInput: document.getElementById("editor-emoji"),
+  nameInput: document.getElementById("editor-name"),
+  showMapsInput: document.getElementById("editor-show-maps"),
+  countBadge: document.getElementById("editor-count-badge"),
+  draftFile: document.getElementById("add-item-file"),
+  draftPreview: document.getElementById("draft-photo-preview"),
+  draftPlaceholder: document.getElementById("draft-photo-placeholder"),
+  btnClearDraftImg: document.getElementById("btn-clear-draft-img"),
+  addItemName: document.getElementById("add-item-name"),
+  btnAddItem: document.getElementById("btn-add-item"),
+  itemList: document.getElementById("editor-item-list"),
+  replaceFile: document.getElementById("replace-item-file"),
+  error: document.getElementById("editor-error"),
+  btnSave: document.getElementById("btn-editor-save"),
+};
+
+let editorState = {
+  editingId: null,
+  createdAt: null,
+  items: [],
+  draftImage: "",
+  replaceIndex: -1,
+};
+
+function showEditorError(msg) {
+  if (!msg) {
+    editorEls.error.hidden = true;
+    editorEls.error.textContent = "";
+  } else {
+    editorEls.error.textContent = msg;
+    editorEls.error.hidden = false;
+  }
+}
+
+function syncEmojiPicker(emoji) {
+  editorEls.emojiPicker.querySelectorAll(".emoji-opt").forEach((btn) => {
+    btn.classList.toggle("is-selected", btn.dataset.emoji === emoji);
+  });
+}
+
+function setDraftImage(dataUrl) {
+  editorState.draftImage = dataUrl || "";
+  if (editorState.draftImage) {
+    editorEls.draftPreview.src = editorState.draftImage;
+    editorEls.draftPreview.hidden = false;
+    editorEls.draftPlaceholder.hidden = true;
+    editorEls.btnClearDraftImg.hidden = false;
+  } else {
+    editorEls.draftPreview.removeAttribute("src");
+    editorEls.draftPreview.hidden = true;
+    editorEls.draftPlaceholder.hidden = false;
+    editorEls.btnClearDraftImg.hidden = true;
+  }
+  editorEls.draftFile.value = "";
+}
+
+function renderEditorItems() {
+  const n = editorState.items.length;
+  const ready = n >= CUSTOM_MIN_ITEMS;
+  editorEls.countBadge.textContent = ready ? `ครบแล้ว (${n} การ์ด)` : `${n}/${CUSTOM_MIN_ITEMS} ขั้นต่ำ`;
+  editorEls.countBadge.classList.toggle("is-ready", ready);
+
+  editorEls.itemList.innerHTML = "";
+  editorState.items.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = "editor-item";
+
+    const thumbBtn = document.createElement("button");
+    thumbBtn.type = "button";
+    thumbBtn.className = "editor-item-thumb";
+    thumbBtn.setAttribute("aria-label", `เปลี่ยนรูป ${item.name}`);
+    thumbBtn.title = "แตะเพื่อเพิ่มหรือเปลี่ยนรูป";
+    if (item.image) {
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.name;
+      thumbBtn.appendChild(img);
+    } else {
+      const span = document.createElement("span");
+      span.className = "editor-item-thumb-empty";
+      span.textContent = "📷";
+      thumbBtn.appendChild(span);
+    }
+    thumbBtn.addEventListener("click", () => {
+      editorState.replaceIndex = idx;
+      editorEls.replaceFile.value = "";
+      editorEls.replaceFile.click();
+    });
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "editor-item-name";
+    nameInput.value = item.name;
+    nameInput.maxLength = 50;
+    nameInput.setAttribute("aria-label", `ชื่อการ์ดที่ ${idx + 1}`);
+    nameInput.addEventListener("input", (e) => {
+      editorState.items[idx].name = e.target.value;
+      showEditorError("");
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "editor-item-del";
+    delBtn.setAttribute("aria-label", `ลบ ${item.name}`);
+    delBtn.textContent = "✕";
+    delBtn.addEventListener("click", () => {
+      editorState.items.splice(idx, 1);
+      renderEditorItems();
+      showEditorError("");
+    });
+
+    li.append(thumbBtn, nameInput, delBtn);
+    editorEls.itemList.appendChild(li);
+  });
+}
+
+function openEditor(categoryId = null) {
+  const existing = categoryId ? customCategories.find((c) => c.id === categoryId) : null;
+  if (existing) {
+    editorState = {
+      editingId: existing.id,
+      createdAt: existing.createdAt || Date.now(),
+      items: existing.items.map((it) => ({ ...it })),
+      draftImage: "",
+      replaceIndex: -1,
+    };
+    editorEls.title.textContent = "แก้ไขหมวด";
+    editorEls.emojiInput.value = existing.emoji || "⭐";
+    editorEls.nameInput.value = existing.name || "";
+    editorEls.showMapsInput.checked = existing.showMaps !== false;
+    editorEls.btnDelete.hidden = false;
+    editorEls.spacer.hidden = true;
+  } else {
+    editorState = {
+      editingId: null,
+      createdAt: null,
+      items: [],
+      draftImage: "",
+      replaceIndex: -1,
+    };
+    editorEls.title.textContent = "สร้างหมวดเอง";
+    editorEls.emojiInput.value = "⭐";
+    editorEls.nameInput.value = "";
+    editorEls.showMapsInput.checked = true;
+    editorEls.btnDelete.hidden = true;
+    editorEls.spacer.hidden = false;
+  }
+
+  syncEmojiPicker(editorEls.emojiInput.value);
+  setDraftImage("");
+  editorEls.addItemName.value = "";
+  showEditorError("");
+  renderEditorItems();
+  editorEls.body.scrollTop = 0;
+  showScreen("editor");
+}
+
+function addDraftItem() {
+  const name = editorEls.addItemName.value.trim();
+  if (!name) {
+    showEditorError("กรุณาใส่ชื่อรายการก่อนเพิ่มการ์ด");
+    editorEls.addItemName.focus();
+    return;
+  }
+  editorState.items.push({
+    id: "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    name,
+    image: editorState.draftImage,
+  });
+  editorEls.addItemName.value = "";
+  setDraftImage("");
+  showEditorError("");
+  renderEditorItems();
+  editorEls.addItemName.focus();
+}
+
+editorEls.emojiPicker.addEventListener("click", (e) => {
+  const opt = e.target.closest(".emoji-opt");
+  if (!opt) return;
+  editorEls.emojiInput.value = opt.dataset.emoji;
+  syncEmojiPicker(opt.dataset.emoji);
+});
+
+editorEls.emojiInput.addEventListener("input", () => {
+  syncEmojiPicker(editorEls.emojiInput.value.trim());
+});
+
+editorEls.draftFile.addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  showEditorError("");
+  try {
+    const dataUrl = await CustomStore.compressImageFile(file);
+    setDraftImage(dataUrl);
+  } catch (err) {
+    showEditorError(err.message || "ไม่สามารถใช้รูปนี้ได้");
+    editorEls.draftFile.value = "";
+  }
+});
+
+editorEls.btnClearDraftImg.addEventListener("click", () => setDraftImage(""));
+
+editorEls.replaceFile.addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  const idx = editorState.replaceIndex;
+  editorState.replaceIndex = -1;
+  if (!file || idx < 0 || idx >= editorState.items.length) return;
+  showEditorError("");
+  try {
+    const dataUrl = await CustomStore.compressImageFile(file);
+    editorState.items[idx].image = dataUrl;
+    renderEditorItems();
+  } catch (err) {
+    showEditorError(err.message || "ไม่สามารถใช้รูปนี้ได้");
+  }
+});
+
+editorEls.btnAddItem.addEventListener("click", addDraftItem);
+editorEls.addItemName.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    addDraftItem();
+  }
+});
+
+editorEls.btnBack.addEventListener("click", () => showScreen("category"));
+
+editorEls.btnSave.addEventListener("click", async () => {
+  const name = editorEls.nameInput.value.trim();
+  const emoji = editorEls.emojiInput.value.trim() || "⭐";
+  if (!name) {
+    showEditorError("กรุณาใส่ชื่อหมวด");
+    editorEls.nameInput.focus();
+    return;
+  }
+
+  const cleanedItems = editorState.items.map((it) => ({ ...it, name: it.name.trim() }));
+  if (cleanedItems.some((it) => !it.name)) {
+    showEditorError("กรุณาใส่ชื่อการ์ดให้ครบทุกใบ");
+    return;
+  }
+
+  if (cleanedItems.length < CUSTOM_MIN_ITEMS) {
+    const need = CUSTOM_MIN_ITEMS - cleanedItems.length;
+    showEditorError(`ต้องมีการ์ดอย่างน้อย ${CUSTOM_MIN_ITEMS} ใบ (ขาดอีก ${need} ใบ)`);
+    return;
+  }
+
+  const category = {
+    id: editorState.editingId || ("custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+    name,
+    emoji,
+    resultHeading: "วันนี้ได้...",
+    searchSuffix: " ใกล้ฉัน",
+    mapsLabel: "📍 ค้นหาใน Google Maps",
+    showMaps: editorEls.showMapsInput.checked,
+    isCustom: true,
+    createdAt: editorState.createdAt || Date.now(),
+    items: cleanedItems,
+  };
+
+  editorEls.btnSave.disabled = true;
+  try {
+    await CustomStore.save(category);
+    customCategories = await CustomStore.loadAll();
+    renderCategories();
+    showScreen("category");
+  } catch (err) {
+    showEditorError(err.message || "บันทึกหมวดไม่สำเร็จ (พื้นที่เครื่องอาจเต็ม)");
+  } finally {
+    editorEls.btnSave.disabled = false;
+  }
+});
+
+editorEls.btnDelete.addEventListener("click", async () => {
+  if (!editorState.editingId) return;
+  const label = editorEls.nameInput.value.trim() || "หมวดนี้";
+  if (!window.confirm(`ต้องการลบหมวด "${label}" ใช่ไหม?`)) return;
+  try {
+    await CustomStore.remove(editorState.editingId);
+    customCategories = await CustomStore.loadAll();
+    renderCategories();
+    showScreen("category");
+  } catch (err) {
+    showEditorError(err.message || "ลบหมวดไม่สำเร็จ");
+  }
+});
+
 // ===== ปุ่มต่างๆ =====
 document.addEventListener("click", (e) => {
+  const editBtn = e.target.closest("[data-edit-category]");
+  if (editBtn) {
+    openEditor(editBtn.dataset.editCategory);
+    return;
+  }
+  if (e.target.closest("#btn-create-category")) {
+    openEditor(null);
+    return;
+  }
   const catBtn = e.target.closest("[data-category]");
   if (catBtn) {
     startCategory(catBtn.dataset.category);
@@ -564,6 +931,10 @@ document.addEventListener("click", (e) => {
 });
 
 renderCategories();
+CustomStore.loadAll().then((list) => {
+  customCategories = list;
+  renderCategories();
+});
 
 // ===== ลงทะเบียน Service Worker (PWA) =====
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
